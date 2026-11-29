@@ -2,6 +2,8 @@
 """Deterministic Stage212 acceptance check; standard library only."""
 import csv
 import json
+import hashlib
+import io
 import sys
 from pathlib import Path
 
@@ -9,6 +11,17 @@ ROOT = Path(__file__).resolve().parents[1]
 PREDICTIONS = ROOT / "reports" / "Stage211_all_model_predictions.csv"
 ACCEPTANCE = ROOT / "reports" / "Stage212_acceptance.json"
 EXPECTED_DRAW = {"04", "12", "17", "28", "34"}
+EXPECTED_PREDICTIONS_GIT_BLOB_SHA = "928141344d1f64aaf0a33d1188b6ea6c1b409226"
+EXPECTED_ACCEPTANCE_META = {
+    "stage": "Stage212",
+    "type": "append_only_post_draw_scoring_overlay",
+    "parent_stage": "Stage211",
+    "parent_lock_id": "539-STAGE211-20261128-12a80d7c14a9fe77",
+    "parent_commit": "a3d65b3b661d7f5aaa03f63a53649f9d128d53ff",
+    "target_date": "2026-11-28",
+    "target_period": "115000288",
+    "result_source_status": "PUBLIC_RESULT_PAGE_CROSSCHECKED_RAW_OFFICIAL_API_BYTES_NOT_ARCHIVED",
+}
 EXPECTED_MODELS = {
     "V1-Rebuild-1-CR1": (0, 0),
     "V2-New-1-CR1": (0, 0),
@@ -28,13 +41,22 @@ def numbers(value, label, expected_count=5):
 
 def main():
     acceptance = json.loads(ACCEPTANCE.read_text(encoding="utf-8"))
+    for key, value in EXPECTED_ACCEPTANCE_META.items():
+        if acceptance.get(key) != value:
+            raise AssertionError(f"acceptance provenance mismatch: {key}")
+    if set(acceptance.get("models", {})) != set(EXPECTED_MODELS) | {"R3-New-1-CR1"}:
+        raise AssertionError("acceptance model roster differs from the seven-model lock")
     draw_list = acceptance["draw_numbers"]
     if set(draw_list) != EXPECTED_DRAW or len(draw_list) != 5:
         raise AssertionError("draw_numbers differ from the pinned Stage212 result")
     draw = set(draw_list)
 
-    with PREDICTIONS.open(newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
+    source_bytes = PREDICTIONS.read_bytes()
+    git_blob_header = f"blob {len(source_bytes)}\\0".encode("ascii")
+    source_blob_sha = hashlib.sha1(git_blob_header + source_bytes).hexdigest()
+    if source_blob_sha != EXPECTED_PREDICTIONS_GIT_BLOB_SHA:
+        raise AssertionError(f"locked prediction source blob changed: {source_blob_sha}")
+    rows = list(csv.DictReader(io.StringIO(source_bytes.decode("utf-8"))))
     if len(rows) != 7:
         raise AssertionError(f"expected 7 locked model rows, got {len(rows)}")
 
