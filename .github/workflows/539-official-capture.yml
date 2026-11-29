@@ -45,7 +45,7 @@ jobs:
       - name: Capture official-site API evidence
         run: >-
           python fetch_official_daily539_api_v10.py
-          --mode "${{ inputs.mode || 'full' }}"
+          --mode "${{ inputs.mode || 'probe' }}"
           --input candidates_906.csv
           --out 539_v10_capture
       - name: Upload immutable evidence artifact
