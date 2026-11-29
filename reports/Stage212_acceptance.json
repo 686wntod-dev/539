@@ -1,0 +1,32 @@
+{
+  "stage": "Stage212",
+  "type": "append_only_post_draw_scoring_overlay",
+  "parent_stage": "Stage211",
+  "parent_lock_id": "539-STAGE211-20261128-12a80d7c14a9fe77",
+  "parent_commit": "a3d65b3b661d7f5aaa03f63a53649f9d128d53ff",
+  "target_date": "2026-11-28",
+  "target_period": "115000288",
+  "draw_numbers": ["04", "12", "17", "28", "34"],
+  "result_source": "https://lotto.ctbcbank.com/result_all.htm",
+  "result_source_status": "PUBLIC_RESULT_PAGE_CROSSCHECKED_RAW_OFFICIAL_API_BYTES_NOT_ARCHIVED",
+  "models": {
+    "V1-Rebuild-1-CR1": {"direction":"positive","A5_hits":0,"B5_hits":0,"Pool10_hits":0,"matched":[]},
+    "V2-New-1-CR1": {"direction":"positive","A5_hits":0,"B5_hits":0,"Pool10_hits":0,"matched":[]},
+    "R3-New-1-CR1": {"direction":"reverse","A5_false_exclusions":0,"B5_false_exclusions":2,"excluded10_false_exclusions":2,"correct_exclusions":8,"correct_exclusion_rate":0.8,"false_excluded":["17","28"]},
+    "AI-1-Legacy-CR1": {"direction":"positive","A5_hits":0,"B5_hits":2,"Pool10_hits":2,"matched":["28","34"]},
+    "AI-1-TieSeed-CR1": {"direction":"positive","A5_hits":0,"B5_hits":2,"Pool10_hits":2,"matched":["28","34"]},
+    "AI-2-19F-CR1": {"direction":"positive","A5_hits":0,"B5_hits":2,"Pool10_hits":2,"matched":["04","28"]},
+    "AI-3-Full4036-CR1": {"direction":"positive","A5_hits":2,"B5_hits":0,"Pool10_hits":2,"matched":["17","34"]}
+  },
+  "positive_pool10_total_hits": 8,
+  "positive_pool10_union_covered": ["04","17","28","34"],
+  "positive_pool10_union_missed": ["12"],
+  "r3_positive_overlap_pre_draw": ["01","02","16","17","24","25","28"],
+  "r3_drawn_overlap_conflicts": ["17","28"],
+  "production_authorized": false,
+  "limitations": [
+    "Single-draw scoring does not establish long-run predictive superiority or R3 90% exclusion.",
+    "Raw official API response bytes were not archived.",
+    "Stage211 pre-draw lock and prediction files remain unchanged."
+  ]
+}
