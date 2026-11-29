@@ -1,6 +1,14 @@
 name: Stage212 deterministic score acceptance
 
 on:
+  push:
+    branches:
+      - stage212-20261128-postdraw-score
+    paths:
+      - 'reports/Stage211_all_model_predictions.csv'
+      - 'reports/Stage212_acceptance.json'
+      - 'scripts/test_stage212_score.py'
+      - '.github/workflows/stage212-score-acceptance.yml'
   pull_request:
     branches:
       - stage211-shadow-lock-20261128
