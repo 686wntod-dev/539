@@ -10,12 +10,12 @@ PREDICTIONS = ROOT / "reports" / "Stage211_all_model_predictions.csv"
 ACCEPTANCE = ROOT / "reports" / "Stage212_acceptance.json"
 EXPECTED_DRAW = {"04", "12", "17", "28", "34"}
 EXPECTED_MODELS = {
-    "V1-Rebuild-1-CR1": ("positive", 0, 0),
-    "V2-New-1-CR1": ("positive", 0, 0),
-    "AI-1-Legacy-CR1": ("positive", 2, 2),
-    "AI-1-TieSeed-CR1": ("positive", 2, 2),
-    "AI-2-19F-CR1": ("positive", 2, 2),
-    "AI-3-Full4036-CR1": ("positive", 2, 2),
+    "V1-Rebuild-1-CR1": (0, 0),
+    "V2-New-1-CR1": (0, 0),
+    "AI-1-Legacy-CR1": (0, 2),
+    "AI-1-TieSeed-CR1": (0, 2),
+    "AI-2-19F-CR1": (0, 2),
+    "AI-3-Full4036-CR1": (2, 0),
 }
 
 def numbers(value, label, expected_count=5):
@@ -66,19 +66,17 @@ def main():
             continue
         if direction != "positive":
             raise AssertionError(f"positive model direction mismatch: {model_id}")
-        expected_direction, expected_a_hits, expected_b_hits = EXPECTED_MODELS[model_id]
+        expected_a_hits, expected_b_hits = EXPECTED_MODELS[model_id]
         actual_a_hits = len(a5 & draw)
         actual_b_hits = len(b5 & draw)
         actual_pool_hits = len(pool10 & draw)
         expected = acceptance["models"][model_id]
-        if expected["direction"] != expected_direction:
+        if expected["direction"] != "positive":
             raise AssertionError(f"direction mismatch in acceptance: {model_id}")
-        if (actual_a_hits, actual_b_hits, actual_pool_hits) != (
-            expected_a_hits if model_id == "AI-3-Full4036-CR1" else 0,
-            expected_b_hits if model_id != "AI-3-Full4036-CR1" else 0,
-            expected_a_hits + expected_b_hits,
-        ):
-            raise AssertionError(f"unexpected computed hit counts: {model_id}")
+        if (actual_a_hits, actual_b_hits) != (expected_a_hits, expected_b_hits):
+            raise AssertionError(f"unexpected A5/B5 hit counts: {model_id}")
+        if actual_pool_hits != expected_a_hits + expected_b_hits:
+            raise AssertionError(f"unexpected Pool10 hit count: {model_id}")
         if expected["A5_hits"] != actual_a_hits or expected["B5_hits"] != actual_b_hits:
             raise AssertionError(f"A5/B5 acceptance mismatch: {model_id}")
         if expected["Pool10_hits"] != actual_pool_hits:
