@@ -14,7 +14,7 @@ The initial test helper defaulted to validating five values for every field, inc
 - Updated `scripts/test_stage212_score.py` so the parser accepts an explicit expected count.
 - A5/B5 continue to require five unique values.
 - Pool10 now requires ten unique values.
-- Corrected script commit: `6310f3c9d0e7ead9bfb0e50f7e39e92a21ac61`.
+- Corrected script commit: `6310f3c9f4d0e7ead9bfb0e50f7e39e92a21ac61`.
 
 ## Recheck performed
 A fresh read of the exact Stage211 prediction CSV and Stage212 acceptance JSON was used for a separate deterministic arithmetic recheck after the correction:
