@@ -52,7 +52,7 @@ def main():
     draw = set(draw_list)
 
     source_bytes = PREDICTIONS.read_bytes()
-    git_blob_header = f"blob {len(source_bytes)}\\0".encode("ascii")
+    git_blob_header = f"blob {len(source_bytes)}\0".encode("ascii")
     source_blob_sha = hashlib.sha1(git_blob_header + source_bytes).hexdigest()
     if source_blob_sha != EXPECTED_PREDICTIONS_GIT_BLOB_SHA:
         raise AssertionError(f"locked prediction source blob changed: {source_blob_sha}")
