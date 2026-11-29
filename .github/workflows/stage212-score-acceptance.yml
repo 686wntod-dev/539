@@ -1,0 +1,40 @@
+name: Stage212 deterministic score acceptance
+
+on:
+  push:
+    branches:
+      - stage212-20261128-postdraw-score
+    paths:
+      - 'reports/Stage211_all_model_predictions.csv'
+      - 'reports/Stage212_acceptance.json'
+      - 'scripts/test_stage212_score.py'
+      - '.github/workflows/stage212-score-acceptance.yml'
+  pull_request:
+    branches:
+      - stage211-shadow-lock-20261128
+    paths:
+      - 'reports/Stage211_all_model_predictions.csv'
+      - 'reports/Stage212_acceptance.json'
+      - 'scripts/test_stage212_score.py'
+      - '.github/workflows/stage212-score-acceptance.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stage212-score-acceptance-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  score-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v6
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Recompute Stage212 acceptance from locked CSV
+        run: python scripts/test_stage212_score.py
