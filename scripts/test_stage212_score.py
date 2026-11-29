@@ -18,10 +18,10 @@ EXPECTED_MODELS = {
     "AI-3-Full4036-CR1": ("positive", 2, 2),
 }
 
-def numbers(value, label):
+def numbers(value, label, expected_count=5):
     parts = value.split()
-    if len(parts) != 5 or len(set(parts)) != 5:
-        raise AssertionError(f"{label}: expected five unique numbers")
+    if len(parts) != expected_count or len(set(parts)) != expected_count:
+        raise AssertionError(f"{label}: expected {expected_count} unique numbers")
     if any(not p.isdigit() or not 1 <= int(p) <= 39 or len(p) != 2 for p in parts):
         raise AssertionError(f"{label}: invalid 01-39 number format")
     return parts
@@ -47,7 +47,7 @@ def main():
             raise AssertionError(f"pre-draw source was altered: {model_id}")
         a5 = numbers(row["A5"], f"{model_id}.A5")
         b5 = numbers(row["B5"], f"{model_id}.B5")
-        pool10 = numbers(row["Pool10"], f"{model_id}.Pool10")
+        pool10 = numbers(row["Pool10"], f"{model_id}.Pool10", expected_count=10)
         if set(a5) & set(b5):
             raise AssertionError(f"A5/B5 overlap: {model_id}")
         if set(pool10) != set(a5 + b5) or len(pool10) != 10:
