@@ -1,60 +1,93 @@
-# Stage179 Cleanroom Preflight — 2026-11-29
+# Stage179 Cleanroom Preflight — 2026-11-29 (append-only update)
 
-Status: BLOCKED_INPUT_IDENTITY / NO_TRAINING_EXECUTED
+Status: `CLEANROOM_4043_SMOKE_PASS_7_OF_8 / HISTORICAL_REPRODUCTION_NOT_ESTABLISHED`
 Related contract: `stage179_cleanroom_rebuild_contract_v1.md`
-Scope: verify currently materializable Library inputs and CR1 trainer source bytes only.
+This update supersedes the prior preflight status only for the checks explicitly listed below. It does not overwrite Stage179, Stage180, any original model, or any lock.
 
-## 1. Materialized files and byte-level checks
+## 1. Exact Stage179 source master recovered
+
+Materialized Library file: `539_Stage169_master_4043_2026-11-23_append_only_candidate.csv`
+
+- Bytes: 3,494,965
+- SHA256: `778214d7906c45d8dfd886eb5a52653868c6a4d874cdfb474d8aeb8199df0ce3`
+- Rows: 4,043
+- Date range: 2014-01-01 through 2026-11-23
+- Byte-level SHA256: MATCH to Stage179/Stage180 source master.
+- Data QA: 10/10 PASS (row count, date parse, chronological order, unique dates, numeric values, 01–39 range, five distinct numbers per row, cutoff, start date, unique periods).
+
+The separately enriched Stage173 candidate remains a distinct artifact and was not used.
+
+## 2. Exact CR1 source bytes recovered
 
 | File | Bytes | SHA256 | Result |
 |---|---:|---|---|
-| `master_4043_2026-11-23_official_evidence_appended.csv` | 3,519,609 | `24abd0b9388b48bb0ce07e395673feadefa39491a0682b2fb2adb532ac0499c3` | Exact match to Stage173 enriched candidate; NOT Stage179 source master |
-| `train_V1_V2_R3_CR1.py` | 1,860 | `9c802d713270599bf839dbf82ad0eb31d5bbf9417049087fe48c9589f34e469c` | Manifest hash match; Cleanroom replacement |
-| `train_AI2_19F_CR1.py` | 1,420 | `393930d945efb8e30a1c7665fffd7e973b604398371163faf8484de1b4adade5` | Manifest hash match; Cleanroom replacement |
+| `539_Formal7_Cleanroom_Runtime_v1.py` | 7,781 | `14139a3a8067c1694d534f33948471003a50fc5c9548ec3db8b8d0a6bc4cc7da` | MATCH |
+| `train_V1_V2_R3_CR1.py` | 1,860 | `9c802d713270599bf839dbf82ad0eb31d5bbf9417049087fe48c9589f34e469c` | MATCH |
+| `train_AI2_19F_CR1.py` | 1,420 | `393930d945efb8e30a1c7665fffd7e973b604398371163faf8484de1b4adade5` | MATCH |
 
-The enriched master has 4043 rows, 40 columns, dates 2014-01-01 through 2026-11-23, unique dates, and all rows marked row_valid=True. Its final row is 2026-11-23, numbers 04,07,22,30,34. This confirms the Stage173 enriched candidate bytes, not the Stage179 parent candidate bytes.
+All three passed Python syntax compilation.
 
-## 2. Explicit Stage179 master mismatch
+## 3. Environment pin and CR1 training execution
 
-Stage179 source master expected:
-- rows: 4043
-- SHA256: `778214d7906c45d8dfd886eb5a52653868c6a4d874cdfb474d8aeb8199df0ce3`
+Observed runtime:
+- Python 3.13.5; Linux x86_64, kernel 6.18.57, glibc 2.41
+- numpy 2.3.5
+- pandas 2.2.3
+- scipy 1.17.0
+- scikit-learn 1.8.0
+- joblib 1.5.3
 
-Materialized candidate SHA256:
-- `24abd0b9388b48bb0ce07e395673feadefa39491a0682b2fb2adb532ac0499c3`
+A requirements lock with these exact direct dependency versions was created (not a full transitive/pip freeze lock).
 
-These hashes differ. The enriched candidate cannot be substituted for the Stage179 master in a Stage179-lineage reproduction. No attempt was made to strip metadata columns or reconstruct the older file because that would not recover its original bytes.
+Both CR1 trainer scripts executed successfully on the exact 4043-row master:
+- V1/V2/R3 18F: 39,000 samples, 18 features; exit code 0.
+- AI2 19F CR1: 39,000 samples, 19 features; exit code 0.
+- Training target window: 2023-09-21 through 2026-11-23.
 
-## 3. Runtime source gap
+Generated model artifact SHA256:
+- ET: `1db427e0af2f60bb3add124ce0213c1170695deca12f2ce58e8064969d5a0612` (685,769 bytes)
+- HGB: `dae501060389caa98f23ef74fd284db793068767572cdc052b36004110f57df4` (31,264 bytes)
+- LOGIT: `428fe62205b52aba453bfe684a3ae86af74bee08ce9eb4805feaac8491cb4ace` (1,905 bytes)
+- AI2 19F: `c7eb66841c4818649a8a432f78eb5810fc27d4b40b7bb79e390492d91e050346` (242,249 bytes)
 
-The required CR1 Runtime v1 is recorded in the Library inventory as 7,781 bytes, SHA256:
-`14139a3a8067c1694d534f33948471003a50fc5c9548ec3db8b8d0a6bc4cc7da`.
+The ET and HGB hashes differ from Stage179's archived model hashes; LOGIT matches its archived SHA; AI2 19F differs from Stage179's archived AI2 19F hash. Therefore these are CR1 retrained replacements, not recovered Stage179 serialized model bytes. The 17F challenger trainer/artifact remains unavailable.
 
-Its exact raw bytes were not materialized in this preflight. The two trainer scripts import this runtime by local filename, so the trainer scripts alone are not an executable bundle.
+## 4. 4043 runtime adapter smoke
 
-A different verified runtime copy with SHA `c6d01f06a4cc51b207a9ad3bc374c79c506f0df09a64a36443976504b1bf9b67` and the 4037 variant SHA `fe0d2a5daf11e1be08fec302dff5715bb514fc97cc447ea00ff42840d51ce387` are distinct artifacts and must not be silently substituted.
+The recovered Runtime v1 contains a hard-coded 4036-row assertion. The original file was preserved unchanged. A separate append-only adapter was made by changing only the expected row count to 4043 and updating the AI3 label from Full4036 to Full4043.
 
-## 4. Syntax checks
+- Adapter: `539_Formal7_Cleanroom_Runtime_4043_adapter_v1.py`
+- Bytes: 7,781
+- SHA256: `085750e0b4ee1464acb85d86524eda9d670b7b23e4568e9aa95697341cc9969a`
+- Smoke exit code: 0
+- Runtime output status: `CLEANROOM_REPLACEMENT_RUNTIME_PASS_ORIGINAL_PRODUCTION_SOURCE_NOT_CLAIMED`
+- Master rows/hash/cutoff in output: 4043 / exact Stage179 SHA / 2026-11-23.
+- Executed slots: 7/8. Missing: AI-2 17F Challenger.
 
-Both materialized trainer scripts passed Python 3.13.5 syntax compilation (`py_compile`). This is a syntax-only check. It does not prove imports, runtime compatibility, training correctness, or reproducibility.
+Pool10 comparison with the Stage179 report:
+- V1, V2, R3, AI1 Legacy, AI1 TieSeed and AI3 Pool10 match the archived Stage179 summary.
+- AI2 19F Pool10 differs from the archived Stage179 summary, consistent with its different retrained model hash.
 
-Environment observed: Python 3.13.5; Linux x86_64, kernel 6.18.57, glibc 2.41. Full dependency lock was not established.
+This is a CR1 clean-room smoke result only. Matching six output pools does not prove historical trainer/model identity or full Stage179 reproduction.
 
-## 5. Gate decision
+## 5. Warnings and gate
+
+The Python host emitted a non-fatal spreadsheet warmup traceback to stderr during startup; both trainer processes and the adapter smoke process returned exit code 0. Preserve this environment warning in the evidence.
 
 | Gate | Status |
 |---|---|
-| Exact Stage179 master bytes | BLOCKED_NOT_MATERIALIZED |
-| CR1 V1/V2/R3 trainer bytes | PASS_HASH_MATCH |
-| CR1 AI2 19F trainer bytes | PASS_HASH_MATCH |
-| Runtime v1 raw bytes in execution workspace | BLOCKED_NOT_MATERIALIZED |
-| Complete environment lock | BLOCKED |
-| Trainer syntax compilation | PASS |
-| Training execution | NOT_RUN |
-| Independent second-run comparison | NOT_RUN |
-| New prediction or lock | NOT_CREATED |
+| Exact Stage179 master bytes | PASS |
+| Exact CR1 Runtime v1 bytes | PASS |
+| CR1 trainer bytes | PASS |
+| Direct dependency versions recorded | PASS (not full transitive lock) |
+| CR1 18F + 19F training | PASS |
+| 4043 adapter smoke | PASS |
+| 7/8 slots executed | PASS_WITH_AI2_17F_MISSING |
+| Historical Stage179 model-byte reproduction | NOT_ESTABLISHED |
+| Independent second clean-environment run | NOT_RUN |
+| New prediction lock | NOT_CREATED |
 | Production authorization | FALSE / P0 HOLD |
 
 ## 6. Next permitted action
 
-Recover the exact Stage179 parent master bytes (SHA `778214d7...`) and exact CR1 Runtime v1 bytes (SHA `14139a3a...`) into the execution workspace, then pin a complete dependency lock. Until then, do not run the trainer against the Stage173 enriched candidate and do not label any output Stage179 replay.
+Recover the missing AI2 17F trainer/artifact if available; then create an isolated second-run environment with a complete transitive dependency lock and compare all generated bytes and predictions. Keep all CR1 outputs Shadow/Cleanroom-only. Do not backdate a lock, promote to Production, or claim R3 90% performance.
