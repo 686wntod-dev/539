@@ -32,3 +32,7 @@ GitHub Actions → `539 Official API Evidence Capture v10`。手動選 `probe` �
 - Reject malformed dates, non-nine-digit period values, duplicate date/period values, and any draw that does not contain exactly five distinct numbers in 01–39.
 - Validate every candidate row's ISO date and five-number field and reject duplicate candidate dates before reconciliation.
 - Invalid schema month responses produce `CAPTURE_WITH_SCHEMA_ERRORS` and a nonzero process exit; transport capture alone cannot report full success.
+
+## 2026-12-01 post-draw refresh
+- Re-run the November-only probe after the 2026-11-30 draw so the API evidence includes the newly published 115000289 record.
+- This README-only commit intentionally triggers the existing path-filtered capture workflow; it does not modify the canonical master, models, or prediction locks.
