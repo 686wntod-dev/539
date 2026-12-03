@@ -1,5 +1,5 @@
 import unittest
-from probe_ctbc_official_page import parse_539_record
+from probe_ctbc_official_page import decode_html_bytes, parse_539_record
 
 class CtbcOfficialPageParserTests(unittest.TestCase):
     def test_parses_539_official_result_section(self):
@@ -26,6 +26,19 @@ class CtbcOfficialPageParserTests(unittest.TestCase):
         """
         with self.assertRaises(ValueError):
             parse_539_record(html)
+
+    def test_utf8_bom_overrides_wrong_http_or_meta_charset(self):
+        raw = b"\\xef\\xbb\\xbf<meta charset='big5'><p>今彩539</p>"
+        text, encoding = decode_html_bytes(raw, "ISO-8859-1", "ISO-8859-1")
+        self.assertEqual(encoding, "utf-8-sig")
+        self.assertIn("今彩539", text)
+
+    def test_meta_big5_is_used_when_no_bom(self):
+        html = "<meta charset='big5'><p>今彩539</p>"
+        raw = html.encode("big5")
+        text, encoding = decode_html_bytes(raw, "ISO-8859-1", None)
+        self.assertEqual(encoding.lower(), "big5")
+        self.assertIn("今彩539", text)
 
     def test_rejects_missing_539_section(self):
         with self.assertRaises(ValueError):
