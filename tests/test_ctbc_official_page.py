@@ -28,7 +28,7 @@ class CtbcOfficialPageParserTests(unittest.TestCase):
             parse_539_record(html)
 
     def test_utf8_bom_overrides_wrong_http_or_meta_charset(self):
-        raw = b"\\xef\\xbb\\xbf<meta charset='big5'><p>今彩539</p>"
+        raw = b"\xef\xbb\xbf<meta charset='big5'><p>" + "今彩539".encode("utf-8") + b"</p>"
         text, encoding = decode_html_bytes(raw, "ISO-8859-1", "ISO-8859-1")
         self.assertEqual(encoding, "utf-8-sig")
         self.assertIn("今彩539", text)
