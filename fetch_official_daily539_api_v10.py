@@ -85,7 +85,7 @@ def selftest():
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--mode',choices=['probe','full'],default='probe')
-    ap.add_argument('--probe-month',default='2026-11')
+    ap.add_argument('--probe-month',default='2026-12')
     ap.add_argument('--input',default='candidates_906.csv')
     ap.add_argument('--out',default='539_v10_capture')
     ap.add_argument('--timeout',type=int,default=20)
@@ -97,8 +97,8 @@ def main():
         raise SystemExit(f'BLOCKED_INPUT_FILE_MISSING: {args.input}')
     out=Path(args.out); rawdir=out/'raw_api_responses'; metadir=out/'metadata'
     rawdir.mkdir(parents=True,exist_ok=True); metadir.mkdir(parents=True,exist_ok=True)
-    months=list(months_between('2024-01','2026-11')) if args.mode=='full' else [args.probe_month]
-    summary={"version":"v10","endpoint":API,"endpoint_classification":"website-internal API; not a published/stable API contract","selftest":selftest(),"mode":args.mode,"requested_months":months,"captured_months":0,"failed_months":[],"schema_failed_months":[],"parsed_rows":0,"candidate_rows":0,"exact_date_and_five_number_matches":0,"status":"RUNNING"}
+    months=list(months_between('2024-01','2026-12')) if args.mode=='full' else [args.probe_month]
+    summary={"version":"v10","endpoint":API,"endpoint_classification":"website-internal API; not a published/stable API contract","selftest":selftest(),"mode":args.mode,"requested_months":months,"captured_months":0,"failed_months":[],"http_status_failed_months":[],"schema_failed_months":[],"parsed_rows":0,"candidate_rows":0,"exact_date_and_five_number_matches":0,"status":"RUNNING"}
     all_draws=[]; errors=[]; session=requests.Session(); session.headers.update(HEADERS)
     for ix,month in enumerate(months):
         params={"period":"","month":month,"pageNum":1,"pageSize":PAGE_SIZE}
@@ -106,14 +106,33 @@ def main():
         resp=None; err=None
         for attempt in range(args.retries+1):
             try:
-                resp=session.get(API,params=params,timeout=args.timeout); resp.raise_for_status(); break
+                resp=session.get(API,params=params,timeout=args.timeout)
+                if 200 <= resp.status_code < 300:
+                    break
+                err=f"HTTP {resp.status_code}: {resp.text[:200]}"
+                # Client-side denial (especially CDN 403) is not a JSON schema failure.
+                if resp.status_code in (400,401,403,404):
+                    break
+                resp.raise_for_status()
             except Exception as e:
                 err=repr(e)
-                if attempt<args.retries: time.sleep(1.5*(attempt+1))
-        if resp is None:
-            failure={"month":month,"requested_url":req,"error":err}
-            errors.append(failure); (metadir/f'{month.replace("-","")}.failure.json').write_text(json.dumps(failure,ensure_ascii=False,indent=2),encoding='utf-8')
-            summary['failed_months'].append(month); continue
+                if attempt<args.retries:
+                    time.sleep(1.5*(attempt+1))
+        if resp is None or not (200 <= resp.status_code < 300):
+            failure={"month":month,"requested_url":req,"http_status":resp.status_code if resp is not None else None,"error":err}
+            errors.append(failure)
+            summary['failed_months'].append(month)
+            if resp is not None:
+                body=resp.content; stem=month.replace('-',''); bodyname=f'{stem}.response.bin'
+                (rawdir/bodyname).write_bytes(body)
+                meta={"month":month,"url":resp.url,"captured_at_utc":datetime.now(timezone.utc).isoformat(),
+                      "http_status":resp.status_code,"headers":dict(resp.headers),"content_length":len(body),
+                      "sha256":hashlib.sha256(body).hexdigest(),"body_file":bodyname,
+                      "schema_status":"NOT_PARSED_HTTP_ERROR","http_error":err}
+                (metadir/f'{stem}.metadata.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2),encoding='utf-8')
+                summary.setdefault('http_status_failed_months',[]).append(month)
+            (metadir/f'{month.replace("-","")}.failure.json').write_text(json.dumps(failure,ensure_ascii=False,indent=2),encoding='utf-8')
+            continue
         body=resp.content; stem=month.replace('-',''); bodyname=f'{stem}.response.bin'; (rawdir/bodyname).write_bytes(body)
         meta={"month":month,"url":resp.url,"captured_at_utc":datetime.now(timezone.utc).isoformat(),"http_status":resp.status_code,"headers":dict(resp.headers),"content_length":len(body),"sha256":hashlib.sha256(body).hexdigest(),"body_file":bodyname}
         try:
