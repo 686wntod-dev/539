@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'probe = 2026-11 only; full = 2024-01 through 2026-11'
+        description: 'probe = 2026-12 only; full = 2024-01 through 2026-12'
         required: true
         default: 'probe'
         type: choice
@@ -45,7 +45,7 @@ jobs:
       - name: Capture official-site API evidence
         run: >-
           python fetch_official_daily539_api_v10.py
-          --mode "${{ inputs.mode || 'full' }}"
+          --mode "${{ inputs.mode || 'probe' }}"
           --input candidates_906.csv
           --out 539_v10_capture
       - name: Upload immutable evidence artifact
