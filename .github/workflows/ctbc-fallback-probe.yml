@@ -10,7 +10,7 @@ on:
       - 'probe_ctbc_official_page.py'
       - 'tests/test_ctbc_official_page.py'
   schedule:
-    - cron: '45 9 * * 1-6'  # 17:45 Asia/Taipei, Monday-Saturday
+    - cron: '45 9 * * *'  # 17:45 Asia/Taipei, every day; calendar gates draw-day execution
   workflow_dispatch:
 
 permissions:
