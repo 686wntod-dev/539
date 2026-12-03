@@ -27,6 +27,27 @@ class VisibleText(HTMLParser):
         if data and data.strip():
             self.parts.append(data.strip())
 
+def decode_html_bytes(raw: bytes, response_encoding: str | None = None, apparent_encoding: str | None = None):
+    # BOM takes precedence over a possibly incorrect HTTP/meta charset declaration.
+    if raw.startswith(b"\\xef\\xbb\\xbf"):
+        return raw.decode("utf-8-sig"), "utf-8-sig"
+    meta = re.search(rb'<meta[^>]+charset\\s*=\\s*["\\']?\\s*([a-zA-Z0-9._-]+)', raw[:8192], re.I)
+    candidates = []
+    if meta:
+        candidates.append(meta.group(1).decode("ascii", errors="ignore"))
+    candidates.extend([apparent_encoding, response_encoding, "utf-8", "big5", "cp950"])
+    seen = set()
+    for encoding in candidates:
+        if not encoding or encoding.lower() in seen:
+            continue
+        seen.add(encoding.lower())
+        try:
+            return raw.decode(encoding, errors="strict"), encoding
+        except (LookupError, UnicodeDecodeError):
+            continue
+    fallback = response_encoding or apparent_encoding or "utf-8"
+    return raw.decode(fallback, errors="replace"), fallback
+
 def parse_539_record(html_text: str):
     parser = VisibleText()
     parser.feed(html_text)
@@ -74,8 +95,7 @@ def capture(out_dir: Path, expected_date: str | None = None, expected_issue: str
     raw_path = out_dir / "ctbc_result_all.raw.html"
     raw_path.write_bytes(raw)
     digest = hashlib.sha256(raw).hexdigest()
-    encoding = response.encoding or response.apparent_encoding or "utf-8"
-    html_text = raw.decode(encoding, errors="replace")
+    html_text, encoding = decode_html_bytes(raw, response.encoding, response.apparent_encoding)
     meta = {
         "source_url": URL,
         "fetched_at_utc": fetched,
