@@ -31,7 +31,7 @@ def decode_html_bytes(raw: bytes, response_encoding: str | None = None, apparent
     # BOM takes precedence over a possibly incorrect HTTP/meta charset declaration.
     if raw.startswith(b"\\xef\\xbb\\xbf"):
         return raw.decode("utf-8-sig"), "utf-8-sig"
-    meta = re.search(rb'<meta[^>]+charset\\s*=\\s*["\\']?\\s*([a-zA-Z0-9._-]+)', raw[:8192], re.I)
+    meta = re.search(rb"<meta[^>]+charset\s*=\s*([a-zA-Z0-9._-]+)", raw[:8192], re.I)
     candidates = []
     if meta:
         candidates.append(meta.group(1).decode("ascii", errors="ignore"))
