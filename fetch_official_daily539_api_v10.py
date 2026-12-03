@@ -85,7 +85,7 @@ def selftest():
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--mode',choices=['probe','full'],default='probe')
-    ap.add_argument('--probe-month',default='2026-11')
+    ap.add_argument('--probe-month',default='2026-12')
     ap.add_argument('--input',default='candidates_906.csv')
     ap.add_argument('--out',default='539_v10_capture')
     ap.add_argument('--timeout',type=int,default=20)
@@ -97,7 +97,7 @@ def main():
         raise SystemExit(f'BLOCKED_INPUT_FILE_MISSING: {args.input}')
     out=Path(args.out); rawdir=out/'raw_api_responses'; metadir=out/'metadata'
     rawdir.mkdir(parents=True,exist_ok=True); metadir.mkdir(parents=True,exist_ok=True)
-    months=list(months_between('2024-01','2026-11')) if args.mode=='full' else [args.probe_month]
+    months=list(months_between('2024-01','2026-12')) if args.mode=='full' else [args.probe_month]
     summary={"version":"v10","endpoint":API,"endpoint_classification":"website-internal API; not a published/stable API contract","selftest":selftest(),"mode":args.mode,"requested_months":months,"captured_months":0,"failed_months":[],"schema_failed_months":[],"parsed_rows":0,"candidate_rows":0,"exact_date_and_five_number_matches":0,"status":"RUNNING"}
     all_draws=[]; errors=[]; session=requests.Session(); session.headers.update(HEADERS)
     for ix,month in enumerate(months):
