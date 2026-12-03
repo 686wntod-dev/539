@@ -4,10 +4,13 @@ on:
   push:
     branches:
       - stage292-ctbc-fallback-probe-v1
+      - stage292-ctbc-fallback-daily-v2
     paths:
       - '.github/workflows/ctbc-fallback-probe.yml'
       - 'probe_ctbc_official_page.py'
       - 'tests/test_ctbc_official_page.py'
+  schedule:
+    - cron: '45 9 * * 1-6'  # 17:45 Asia/Taipei, Monday-Saturday
   workflow_dispatch:
 
 permissions:
@@ -36,8 +39,6 @@ jobs:
         run: >-
           python probe_ctbc_official_page.py
           --out ctbc_probe
-          --expected-date 2026-12-02
-          --expected-issue 115000291
       - name: Upload raw response and metadata even on failure
         if: always()
         uses: actions/upload-artifact@v4
@@ -45,4 +46,4 @@ jobs:
           name: 539-ctbc-official-page-probe-${{ github.run_id }}
           path: ctbc_probe/
           if-no-files-found: warn
-          retention-days: 90
+          retention-days: 400
