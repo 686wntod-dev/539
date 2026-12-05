@@ -50,3 +50,5 @@ jobs:
           path: ctbc_probe/
           if-no-files-found: warn
           retention-days: 400
+
+# Operational trigger note: 2026-12-05 post-draw evidence capture request.
