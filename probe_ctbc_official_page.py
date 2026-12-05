@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Capture the official CTBC Taiwan Lottery results page as raw evidence.
 
-Branch-scoped probe; do not promote captured data without a separate reconciliation.
+Daily pre-draw and post-draw source probe; do not promote captured data without a separate reconciliation.
 
 This is a source-probe only. It never writes to or promotes the project master.
 """
