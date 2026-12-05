@@ -11,7 +11,8 @@ on:
       - 'probe_ctbc_official_page.py'
       - 'tests/test_ctbc_official_page.py'
   schedule:
-    - cron: '45 9 * * *'  # 17:45 Asia/Taipei, every day; calendar gates draw-day execution
+    - cron: '45 9 * * *'  # 17:45 Asia/Taipei pre-draw/source-health capture
+    - cron: '15 13 * * *' # 21:15 Asia/Taipei post-draw result capture
   workflow_dispatch:
 
 permissions:
