@@ -42,6 +42,41 @@ jobs:
         run: >-
           python probe_ctbc_official_page.py
           --out ctbc_probe
+      - name: Capture Taiwan Lottery official Daily539 API raw bytes
+        run: |
+          python - <<'PY'
+          import datetime, hashlib, json, pathlib, requests
+          out = pathlib.Path("ctbc_probe")
+          out.mkdir(parents=True, exist_ok=True)
+          url = "https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result"
+          params = {"period": "", "month": "2026-12", "pageSize": 31}
+          response = requests.get(url, params=params, timeout=30, headers={"User-Agent": "Stage292-personal-research/1.0"})
+          raw = response.content
+          (out / "taiwanlottery_daily539_api.raw.json").write_bytes(raw)
+          meta = {
+              "source_url": response.url,
+              "fetched_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "http_status": response.status_code,
+              "content_type": response.headers.get("Content-Type"),
+              "raw_bytes": len(raw),
+              "raw_sha256": hashlib.sha256(raw).hexdigest(),
+          }
+          try:
+              payload = response.json()
+              rows = payload.get("content", {}).get("daily539Res", [])
+              meta["record_count"] = len(rows)
+              meta["latest_records"] = rows[:5]
+              meta["target_115000294"] = next((r for r in rows if str(r.get("period")) == "115000294"), None)
+              meta["json_status"] = "PASS"
+          except Exception as exc:
+              meta["json_status"] = "FAIL"
+              meta["parse_error"] = repr(exc)
+          (out / "taiwanlottery_daily539_api.metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+          print(json.dumps(meta, ensure_ascii=False, indent=2))
+          response.raise_for_status()
+          if meta.get("json_status") != "PASS":
+              raise SystemExit("Official API JSON parse failed")
+          PY
       - name: Upload raw response and metadata even on failure
         if: always()
         uses: actions/upload-artifact@v4
@@ -51,4 +86,4 @@ jobs:
           if-no-files-found: warn
           retention-days: 400
 
-# Operational trigger note: 2026-12-05 post-draw evidence capture request.
+# Operational trigger note: 2026-12-05 add official Daily539 API raw capture.
