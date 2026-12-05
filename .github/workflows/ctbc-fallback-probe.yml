@@ -3,6 +3,7 @@ name: 539 CTBC Official Result Page Raw Evidence Probe
 on:
   push:
     branches:
+      - main
       - stage292-ctbc-fallback-probe-v1
       - stage292-ctbc-fallback-daily-v2
       - stage292-ctbc-daily-seven-day-v1
