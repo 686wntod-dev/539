@@ -3,6 +3,8 @@
 
 Branch-scoped probe; do not promote captured data without a separate reconciliation.
 
+Seq15 post-draw evidence capture trigger: 2026-12-20; capture is still source-only.
+
 This is a source-probe only. It never writes to or promotes the project master.
 """
 from __future__ import annotations
